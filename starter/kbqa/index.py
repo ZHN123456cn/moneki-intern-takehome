@@ -172,7 +172,8 @@ class BM25Index:
 
 def build_index(kb_dir: Path) -> BM25Index:
     documents, warnings = load_knowledge_base(kb_dir)
-    chunks = list({chunk.doc_id: chunk for chunk in chunk_documents(documents)}.values())
+    # 每篇文档可能有多个片段，必须全部进索引；按 doc_id 去重只会留下最后一块。
+    chunks = chunk_documents(documents)
     docs_meta = {document.doc_id: document.meta() for document in documents}
     aliases = build_alias_table(documents)
     texts = {document.doc_id: document.text for document in documents}
