@@ -165,3 +165,58 @@ KB-002（v2）已被 KB-001 取代，三处关键差异：v2 剔除退款、空�
 | 再修问题 2 | **11 / 22** | **6 / 6** |
 
 报告：`reports/round1_baseline/`、`reports/round1_after_b1/`、`reports/round1_after_b2/`。
+
+### 问题 3：知识库只加载 `.md`，`.txt` 与 `.html` 全部被跳过
+
+| 项 | 内容 |
+|---|---|
+| 现象 | R03（KB-062）、R04（KB-022）、R05（KB-061）的目标文档完全不在 top-5；重建只报告 25 篇文档，而知识库有 35 篇 KB 文档。 |
+| 假设 | 加载器按扩展名白名单过滤，txt/html 在进入解析之前就被跳过。**排除**：不是缓存——直接调用 `build_index()` 也缺这 3 篇。 |
+| 验证 | 直接构建：32 篇（35 − 3），缺的正是 KB-022、KB-061、KB-062。`tests/test_loader.py::test_loads_md_txt_and_html` 修复前红：`assert {'KB-900'} == {'KB-900','KB-901','KB-902'}`。修复后重建报告 35 篇 / 186 片段。 |
+| 根因 | `starter/kbqa/loader.py:13`：`SUPPORTED_SUFFIXES = {".md", ".markdown"}`，与交接文档“三种格式都支持”的说法不符。 |
+| 修复 | commit `38f1e98`。 |
+| 回归测试 | `tests/test_loader.py::test_loads_md_txt_and_html`；修复前红，修复后绿（含 GB18030 的 txt 与 HTML 正文提取）。 |
+
+### 问题 4：索引缓存不感知知识库内容，旧缓存永不失效
+
+| 项 | 内容 |
+|---|---|
+| 现象 | 修好加载器后 `make rebuild` 仍只报告 25 篇；仓库里提交的 `.cache/index.json` 是旧快照，新增/修改的 7 篇文档（KB-011、KB-013、KB-025~029）进不来。 |
+| 假设 | 缓存键只由索引/切块/分词版本号组成，没有知识库文件信息，所以内容变了键不变。 |
+| 验证 | `tests/test_index_cache.py::test_cache_invalidates_when_kb_changes` 修复前红：新增 KB-901 后再次 `load_index` 仍只有 `{'KB-900'}`。修复后重建缓存键从 `8651fac326e2` 变为 `cf6e3d058571`，文档数 25 → 35。 |
+| 根因 | `starter/kbqa/index.py:23-27`：`content_key()` 只哈希三个版本号，`kb_dir` 参数完全没用到。 |
+| 修复 | commit `3e1978a`。 |
+| 回归测试 | `tests/test_index_cache.py::test_cache_invalidates_when_kb_changes`；覆盖新增文档与修改已有文档两种情况，修复前红、修复后绿。 |
+
+### 问题 5：每篇文档只保留最后一个检索片段
+
+| 项 | 内容 |
+|---|---|
+| 现象 | 索引 25 篇文档只有 25 个片段；长文档（如 KB-001 口径手册、KB-011 政策）细节无法被检索到；R11 等问答只命中标题层片段。 |
+| 假设 | 建索引时按 `doc_id` 做字典去重，把同一篇的多个片段覆盖成最后一个。 |
+| 验证 | `tests/test_chunking.py::test_all_chunks_of_a_document_are_indexed` 修复前红：`assert 1 > 1`，且唯一片段是 `KB-900#4`（最后一节）。修复后同一测试通过，真实知识库 35 篇 → 186 个片段。 |
+| 根因 | `starter/kbqa/index.py:161`：`list({chunk.doc_id: chunk for chunk in chunk_documents(documents)}.values())`。 |
+| 修复 | commit `487cee4`。 |
+| 回归测试 | `tests/test_chunking.py::test_all_chunks_of_a_document_are_indexed`；断言片段数大于 1、`chunk_id` 不重复、首尾小节都在。 |
+
+### 问题 6：中文按空白分词，整句变成一个 token
+
+| 项 | 内容 |
+|---|---|
+| 现象 | 修完前三个问题后检索 11/15；失败的 R01/R04/R05/R11/R13/R15 返回的 `score` 全是 0，实际是按顺序补齐的 `padded` 片段。 |
+| 假设 | 分词器直接 `text.split()`，中文问句没有空格，整句只能作为一个 token，BM25 命中不了任何片段。**排除**：不是语料缺失——目标文档已确认在索引里（35 篇 / 186 片段）。 |
+| 验证 | `tests/test_tokenizer.py` 修复前红：`tokenize("外卖订单多久内可以申请退款")` 返回 `['外卖订单多久内可以申请退款']`；索引打分全部为 0，命中片段是 `padded=True`。修复后全量测试 29 passed；检索 15/15，总分 21/22。 |
+| 根因 | `starter/kbqa/tokenizer.py:20-22`：`tokenize()` 只做 `normalise(text).split()`，没有中文切分。 |
+| 修复 | commit `287710c`：英文/数字整体保留，连续汉字按二元组切分，并把 `TOKENIZER_VERSION` 升到 `tokenizer-3` 让旧缓存失效。 |
+| 回归测试 | `tests/test_tokenizer.py::test_chinese_query_is_segmented`、`::test_index_scores_the_matching_document`；修复前红、修复后绿。 |
+
+### 阶段 3 结果
+
+| 阶段 | 总分 | metrics | retrieval | health |
+|---|---|---|---|---|
+| 只修索引三处（问题 3/4/5） | 15 / 22 | 6 / 6 | 11 / 15 | 0 / 1 |
+| 再修中文分词（问题 6） | **21 / 22** | **6 / 6** | **15 / 15** | 0 / 1 |
+
+报告：`reports/round1_after_index_fixes/`、`reports/round1_after_tokenizer/`。
+
+当前唯一剩余失败是 `/api/health` 的 `kb_docs`：实际 36（知识库目录里 35 篇 KB 文档 + `README.md`），期望 35。根因已在阶段 1 定位到 `starter/kbqa/service.py:70`，留到阶段 4 修复。
