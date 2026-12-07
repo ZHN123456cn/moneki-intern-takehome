@@ -278,6 +278,7 @@ KB-002（v2）已被 KB-001 取代，三处关键差异：v2 剔除退款、空�
 - 删除 `starter/var/` 与 `starter/.cache/` 后重新执行 `python -m kbqa.rebuild`，两个产物都能重新生成（清洗 18168 行、索引 35 篇 / 186 片段）。
 - 全量测试：**30 passed**（原有 17 条 + 新增 13 条回归测试）。
 - 干净状态下重新起服务并跑公开评测：**22.00 / 22.00（100%）**，报告 `reports/final_clean/report.md`。
+- 又从 GitHub 全新 clone 到临时目录，按 README 重新建 venv、装依赖、`rebuild`、起服务，公开评测仍是 **22/22**，报告 `reports/clone_check/report.md`；确认仓库自包含，不依赖本机缓存或未提交文件。
 - `git status` 确认 `eval/`、`data/`、`knowledge_base/` 没有任何改动。
 
 ## AI 用法
