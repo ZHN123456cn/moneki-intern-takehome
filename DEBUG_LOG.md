@@ -220,3 +220,28 @@ KB-002（v2）已被 KB-001 取代，三处关键差异：v2 剔除退款、空�
 报告：`reports/round1_after_index_fixes/`、`reports/round1_after_tokenizer/`。
 
 当前唯一剩余失败是 `/api/health` 的 `kb_docs`：实际 36（知识库目录里 35 篇 KB 文档 + `README.md`），期望 35。根因已在阶段 1 定位到 `starter/kbqa/service.py:70`，留到阶段 4 修复。
+
+### 问题 7：`kb_docs` 统计目录文件，把说明文件也算成文档
+
+| 项 | 内容 |
+|---|---|
+| 现象 | N01 只有 `kb_docs` 一项失败：实际 36，期望 35；`kb_chunks` 已正确变成 186，`valid_sales_rows` 已正确变成 18168。 |
+| 假设 | health 直接统计知识库目录下所有文件，`README.md` 也被算进去；契约要求只数实际进入索引的文档。 |
+| 验证 | `tests/test_health.py::test_health_kb_docs_matches_index` 修复前红：`assert 36 == 35`。修复后 `/api/health` 返回 `kb_docs=35`，全量评测 22/22。 |
+| 根因 | `starter/kbqa/service.py:70`：`sum(1 for path in self.settings.kb_dir.rglob("*") if path.is_file())`。 |
+| 修复 | commit `39cd1f0`。 |
+| 回归测试 | `tests/test_health.py::test_health_kb_docs_matches_index`；断言 health 的 `kb_docs` 等于索引的 `docs_meta` 数量，修复前红、修复后绿。 |
+
+**补充**：问题 4 修复后，又用 commit `57fd360` 把提交进仓库的 `.cache/index.json` 删除，并把 `.cache/` 加入 `.gitignore`。缓存改为每次 `rebuild` 生成，避免评审换知识库后仍带着旧快照。
+
+### 最终结果（第一轮公开题）
+
+| 阶段 | 总分 | metrics | retrieval | health |
+|---|---|---|---|---|
+| 基线 | 7 / 22 | 2 / 6 | 5 / 15 | 0 / 1 |
+| 修完 metrics（问题 1/2） | 11 / 22 | 6 / 6 | 5 / 15 | 0 / 1 |
+| 修完索引三处（问题 3/4/5） | 15 / 22 | 6 / 6 | 11 / 15 | 0 / 1 |
+| 修完中文分词（问题 6） | 21 / 22 | 6 / 6 | 15 / 15 | 0 / 1 |
+| 修完 health（问题 7） | **22 / 22** | **6 / 6** | **15 / 15** | **1 / 1** |
+
+最终报告：`reports/round1_all_green/report.md`。
