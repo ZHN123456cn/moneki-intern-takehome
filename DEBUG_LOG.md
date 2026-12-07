@@ -132,4 +132,36 @@ KB-002（v2）已被 KB-001 取代，三处关键差异：v2 剔除退款、空�
 
 ## 问题条目
 
-（随修复逐条补充）
+### 问题 1：多行订单与退款行被当成重复行删除
+
+| 项 | 内容 |
+|---|---|
+| 现象 | M01 六月 `net_revenue` 少 1635、`orders` 少 7、`qty` 少 72；M06 六月 12 日 S03 `net_revenue` 820（期望 842）；`/api/health` 的 `valid_sales_rows=17839`（期望 18168）；清洗台账 `6_duplicate_row=429` 明显偏大。 |
+| 假设 | 去重实现过严，按 `order_id` 而不是 KB-001 要求的七个字段比较。**排除**：日期解析、金额格式、脏外键、退款定义——按 KB-001 逐条复算，前五类剔除数量与清洗台账完全一致（8 / 150 / 30 / 10 / 40）。 |
+| 验证 | 用七字段复算：原始 18506 − 8 − 150 − 30 − 10 − 40 − 100 = **18168**，与 health 期望一致；`order_id` 单键会额外删除 329 行（18168 − 17839），其中退款少 45 条（82 − 37）。回归测试修复前输出：`test_multi_line_order_rows_are_all_kept` → `assert 1 == 2`，`test_refund_rows_are_kept` → `assert 1 == 2`。修复后 4 passed。 |
+| 根因 | `starter/kbqa/cleaning.py:142-146`：`if order_id in seen` 把同一订单的第二行（无论商品是否相同）全部判为重复。 |
+| 修复 | commit `3aead1d`。 |
+| 回归测试 | `tests/test_cleaning.py::test_multi_line_order_rows_are_all_kept`、`::test_refund_rows_are_kept`；修复前红（各 `assert 1 == 2`），修复后绿。 |
+
+**遮挡验证**：只修这一处后复跑公开评测，总分 7 → **9**，M03、M06 转绿，但 M01/M02 仍然红——说明查询层还有第二处问题在遮挡。
+
+### 问题 2：指标查询排除退款、订单数按明细行、退款金额写死为 0
+
+| 项 | 内容 |
+|---|---|
+| 现象 | M01/M02 的 `refund_amount` 实际为 0（期望 711 / 214），`net_revenue`、`orders`、`qty` 同时偏小；问题 1 修完后 M01/M02 仍不通过。 |
+| 假设 | 查询层把退款行整体过滤掉，并且 `refund_amount` 写死 0；订单数用 `COUNT(*)` 而不是销售行不同 `order_id`；销量只加销售行、不减退款行。**排除**：清洗层没有保留退款——重建台账显示 `kept_refund_rows=82`，数据已经在表里。 |
+| 验证 | 新增指标回归测试，修复前输出 `assert 65.0 == 55.0`（退款 10 元没有冲减）。检查 `tools.py` 的 SQL：`WHERE ... AND is_refund = 0`、第二列常量 `0`、`COUNT(*)`、`SUM(qty)`。修复后全量测试 24 passed；复跑评测 metrics 6/6，总分 11/22。 |
+| 根因 | `starter/kbqa/tools.py:91-102`：summary 查询 `is_refund = 0`、退款列常量 0、`COUNT(*)` 当订单数、`SUM(qty)` 不含退款。 |
+| 修复 | commit `e44457e`。 |
+| 回归测试 | `tests/test_metrics.py::test_summary_follows_kb001`；修复前红（`assert 65.0 == 55.0`），修复后绿；同文件 `test_daily_includes_refund_day`、`test_empty_range_returns_zeros` 作为回归保护。 |
+
+### 阶段 2 结果
+
+| 阶段 | 总分 | metrics |
+|---|---|---|
+| 基线 | 7 / 22 | 2 / 6 |
+| 只修问题 1 | 9 / 22 | 4 / 6 |
+| 再修问题 2 | **11 / 22** | **6 / 6** |
+
+报告：`reports/round1_baseline/`、`reports/round1_after_b1/`、`reports/round1_after_b2/`。
