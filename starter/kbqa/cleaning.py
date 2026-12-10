@@ -26,6 +26,9 @@ REMOVAL_REASONS = (
     "4_store_not_in_stores",
     "5_product_not_in_products",
     "6_duplicate_row",
+    #: 不在 KB-001 §3 的六条规则里：§4 规定销售行是 amount > 0、退款行是 amount < 0，
+    #: 金额恰好为 0 的明细两种都不是，不进清洗表（否则会被算进销售行与有效订单）。
+    "7_zero_amount",
 )
 
 
@@ -145,6 +148,12 @@ def clean_rows(
             report.removed["6_duplicate_row"] += 1
             continue
         seen.add(key)
+        # KB-001 §4：销售行是 amount > 0、退款行是 amount < 0，金额恰好为 0 的明细
+        # 两种都不是。放在六条规则之后剔，前六类的计数与只按 §3 清洗时完全一致。
+        # 必须在清洗阶段剔掉：读清洗表的 SQL 有 8 处，留在表里就得每处都记得加条件。
+        if cents == 0:
+            report.removed["7_zero_amount"] += 1
+            continue
         kept.append(key + (1 if cents < 0 else 0,))
     report.kept_rows = len(kept)
     report.kept_refund_rows = sum(1 for row in kept if row[-1])
