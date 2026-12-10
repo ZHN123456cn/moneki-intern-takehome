@@ -237,8 +237,18 @@ def load_document(path: Path) -> Optional[Document]:
         text = parser.text()
         meta = {"title": html_title.split("-")[0].strip() or html_title}
 
+    # 契约 §0：doc_id 是知识库文件名开头的编号，与文件格式无关。
+    # 文件头也写 doc_id 时只能当校验用——写错就告警，不能拿它当编号：
+    # superseded_by 写的是文件名编号，挂错号版本链就断了。
     match = _DOC_ID.match(path.name)
-    doc_id = str(meta.get("doc_id") or (match.group(1) if match else "")).strip()
+    filename_id = match.group(1) if match else ""
+    declared = str(meta.get("doc_id") or "").strip()
+    if filename_id and declared and declared != filename_id:
+        warnings.append(
+            "%s：文件头写的 doc_id 是 %s，与文件名编号 %s 不一致，按契约以文件名为准"
+            % (path.name, declared, filename_id)
+        )
+    doc_id = filename_id
     if not doc_id:
         return None
 

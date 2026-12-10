@@ -15,7 +15,9 @@ from .chunker import CHUNKER_VERSION, Chunk, chunk_documents
 from .loader import SUPPORTED_SUFFIXES, Document, load_knowledge_base
 from .tokenizer import TOKENIZER_VERSION, tokenize
 
-INDEX_VERSION = "bm25-3"
+#: 缓存键只由知识库文件内容算出，不含代码；改了文档元数据的解析方式就要升版本，
+#: 否则旧代码生成的缓存会继续被复用（bm25-4：doc_id 改按文件名编号取）。
+INDEX_VERSION = "bm25-4"
 K1 = 1.5
 B = 0.75
 
