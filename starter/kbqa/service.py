@@ -16,7 +16,7 @@ from .index import load_index
 from .live import LiveEngine
 from .llm import LLMClient, LLMError
 from .planner import Planner
-from .retriever import Retriever
+from .retriever import Retriever, search_scope
 from .sessions import SessionStore
 from .toolspec import TOOL_NAMES, TOOLS
 from .tools import DataTools
@@ -88,9 +88,14 @@ class Service:
         """契约 §4：片段够就恰好给 top_k 条，不够才少给。
 
         `top_k` 大于索引里的片段总数时按总数封顶——这正是契约允许少给的那种情况。
+
+        问句里的时间要传下去：问"2026 年 5 月的退款政策"就得取当时有效的那一版，
+        不然已废止的旧版永远被按今天判生效、整体过滤掉。问答链路早就这么做了，
+        漏的只有这一条接口。
         """
         wanted = max(1, min(int(top_k or 5), len(self.index.chunks) or 1))
-        result = self.retriever.search(query or "", top_k=wanted)
+        scope = search_scope(query or "", self.settings.today)
+        result = self.retriever.search(query or "", top_k=wanted, **scope)
         return {"results": [hit.as_result() for hit in result.hits]}
 
     # -- 工具执行（live 模式下由模型驱动） ---------------------------------------

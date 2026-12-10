@@ -10,6 +10,7 @@ from typing import Optional
 from .entities import wants_historical
 from .index import BM25Index, load_index
 from .sanitize import sanitize
+from .timeparse import parse_time
 from .tokenizer import content_tokens, tokenize
 
 ALIAS_WEIGHT = 0.6
@@ -338,3 +339,33 @@ class Retriever:
 
 def build_retriever(kb_dir: Path, index_path: Path, today: date, rebuild: bool = False) -> Retriever:
     return Retriever(load_index(kb_dir, index_path, rebuild=rebuild), today)
+
+
+def search_scope(query: str, today: date) -> dict:
+    """把问句里的时间说法翻译成 `Retriever.search` 的参数。
+
+    `/api/retrieve` 没有规划器，问句里的"什么时候"只能在这里认。四条规则：
+
+    - `as_of`：问的是过去某段时间，就用那段时间的截止日判"当时有效"；否则用今天。
+    - `year`：只有问句明确带了时间才给年份。带年份查询时标题年份不符的文档
+      分数只剩 `YEAR_PENALTY`（0.25），不带时间的问句跟着传年份会把它压低。
+    - `window`：只有问过去某段时间才给，用来给"正好在那段时间生效"的文档加权。
+    - `historical`：问"旧版、以前"且没有给具体日期。给了日期就按当时有效判，
+      两者同时生效会把已废止的文档全都放回来。
+
+    "提到过去的日期却在问现在"（"8 月 1 日下的订单现在还能退吗"）不算问过去：
+    时间只用来定位订单，判生效仍按今天。
+    """
+    spec = parse_time(query, today)
+    dated = (
+        bool(spec.windows)
+        and spec.as_of is not None
+        and spec.as_of < today
+        and not spec.relative_now
+    )
+    return {
+        "as_of": spec.as_of if dated else today,
+        "year": spec.year if spec.explicit else None,
+        "window": spec.window if dated else None,
+        "historical": wants_historical(query) and not dated,
+    }
