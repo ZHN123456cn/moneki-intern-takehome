@@ -70,6 +70,14 @@ HISTORICAL_WORDS = (
     "之前的规定", "之前怎么", "当时的规定", "当时怎么", "废止", "作废", "被取代", "老政策", "旧政策",
 )
 
+#: “第 N 版、初版、首版、最早版本”说的就是最早那一版，和“旧版”是同一个意思。
+#: 评审反馈里“取不到当时的版本”最常见的问法之一就是“第一版怎么规定”。
+_FIRST_VERSION_CN = re.compile(r"第\s*(?:\d+|[一二三四五六七八九十]+)\s*版|初版|首版|最早(?:的)?(?:那)?版")
+#: `v1` 这种写法只在问制度类文档时才成立：反例“v1 版本的门店列表”不是在问旧版，
+#: 放宽了会把已废止的文档顶到前三位。
+_FIRST_VERSION_EN = re.compile(r"(?<![a-z])v\s*1(?:\.0)?(?![0-9])")
+_VERSION_CONTEXT = ("政策", "制度", "规定", "口径", "方案", "流程", "标准", "手册")
+
 #: 期望的答案类型，用来在一篇文档里挑对句子（跨语言时几乎是唯一可用的线索）。
 MONEY_QUESTION = ("多少钱", "金额", "赔", "赔付", "费用", "价格", "多少元", "花了多少", "收多少", "活动价", "售价")
 CLOCK_QUESTION = ("几点", "什么时候", "哪天", "日期", "到几号", "几号")
@@ -270,8 +278,17 @@ def expected_value_kind(text: str) -> Optional[str]:
 
 
 def wants_historical(text: str) -> bool:
-    """问的是“以前那一版”吗。"""
-    return has_any(text, HISTORICAL_WORDS)
+    """问的是“以前那一版”吗。
+
+    除词表里的说法外，“第 N 版、初版、首版、最早版本”也算；
+    `v1` 只在问制度类文档时才算（“v1 版本的门店列表”不是问旧版）。
+    """
+    if has_any(text, HISTORICAL_WORDS):
+        return True
+    lowered = normalise(text)
+    if _FIRST_VERSION_CN.search(lowered):
+        return True
+    return bool(_FIRST_VERSION_EN.search(lowered)) and any(word in lowered for word in _VERSION_CONTEXT)
 
 
 def is_abnormal(text: str) -> bool:

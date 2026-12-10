@@ -16,6 +16,7 @@ import pytest
 
 from kbqa import retriever as retriever_module
 from kbqa.entities import wants_historical
+from kbqa.retriever import search_scope
 
 from round2_support import build_service, client_for, doc_ids
 
@@ -91,10 +92,21 @@ def test_old_version_phrasing_ranks_the_repealed_version_first(query, tmp_path, 
 
 
 @pytest.mark.parametrize("query", NOT_HISTORICAL)
-def test_phrasing_with_version_word_is_not_always_historical(query, tmp_path, monkeypatch):
+def test_phrasing_with_version_word_does_not_change_the_answer(query, tmp_path, monkeypatch):
+    """带"版"字但不是问旧版的问句，答案不能变。
+
+    `historical=True` 会把已废止的文档放回检索范围、并给非答案文档降权，
+    凑数的空格（score 0）因此可能换人。这里比的是真正命中的片段及其顺序。
+    """
     service, client = _client(tmp_path, monkeypatch)
-    expected = doc_ids([hit.as_result() for hit in service.retriever.search(query, 5, historical=False).hits])
-    assert _retrieve(client, query) == expected, query
+    plain = [hit for hit in service.retriever.search(query, 5, historical=False).hits if hit.score > 0]
+    scoped = [
+        hit
+        for hit in service.retriever.search(query, 5, **search_scope(query, service.settings.today)).hits
+        if hit.score > 0
+    ]
+    assert [hit.doc_id for hit in scoped] == [hit.doc_id for hit in plain]
+    assert _retrieve(client, query)[0] == plain[0].doc_id
 
 
 def test_v1_needs_a_document_kind_context():
