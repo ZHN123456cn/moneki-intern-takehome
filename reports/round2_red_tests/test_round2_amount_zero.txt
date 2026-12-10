@@ -1,0 +1,33 @@
+FFFF                                                                     [100%]
+================================== FAILURES ===================================
+________________ test_zero_amount_rows_are_dropped_at_cleaning ________________
+tests\test_round2_amount_zero.py:35: in test_zero_amount_rows_are_dropped_at_cleaning
+    assert report.kept_rows == 2
+E   AssertionError: assert 5 == 2
+E    +  where 5 = CleaningReport(raw_rows=5, kept_rows=5, kept_sales_rows=4, kept_refund_rows=1, removed={'1_unparseable_date': 0, '2_em...zero': 0, '4_store_not_in_stores': 0, '5_product_not_in_products': 0, '6_duplicate_row': 0}, note_unparseable_amount=0).kept_rows
+_______________ test_zero_amount_rows_do_not_add_orders_or_qty ________________
+tests\test_round2_amount_zero.py:47: in test_zero_amount_rows_do_not_add_orders_or_qty
+    assert result["orders"] == 1               # O2/O3/O4 的订单号不算
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   assert 4 == 1
+______________ test_day_with_only_zero_amount_rows_has_no_orders ______________
+tests\test_round2_amount_zero.py:55: in test_day_with_only_zero_amount_rows_has_no_orders
+    assert days[0] == {"date": "2026-06-01", "net_revenue": 38.00, "orders": 1, "aov": 38.00}
+E   AssertionError: assert {'date': '202..., 'aov': 19.0} == {'date': '202..., 'aov': 38.0}
+E     
+E     Omitting 2 identical items, use -vv to show
+E     Differing items:
+E     {'aov': 19.0} != {'aov': 38.0}
+E     {'orders': 2} != {'orders': 1}
+E     Use -v to get more diff
+__________ test_zero_amount_with_non_positive_qty_counts_as_qty_rule __________
+tests\test_round2_amount_zero.py:65: in test_zero_amount_with_non_positive_qty_counts_as_qty_rule
+    assert report.removed["7_zero_amount"] == 3
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: '7_zero_amount'
+=========================== short test summary info ===========================
+FAILED tests/test_round2_amount_zero.py::test_zero_amount_rows_are_dropped_at_cleaning
+FAILED tests/test_round2_amount_zero.py::test_zero_amount_rows_do_not_add_orders_or_qty
+FAILED tests/test_round2_amount_zero.py::test_day_with_only_zero_amount_rows_has_no_orders
+FAILED tests/test_round2_amount_zero.py::test_zero_amount_with_non_positive_qty_counts_as_qty_rule
+4 failed in 1.33s

@@ -1,0 +1,69 @@
+FFFFF...F                                                                [100%]
+================================== FAILURES ===================================
+_ test_old_version_phrasing_ranks_the_repealed_version_first[\u9000\u6b3e\u653f\u7b56\u7b2c\u4e00\u7248\u600e\u4e48\u89c4\u5b9a] _
+tests\test_round2_old_version_phrasing.py:90: in test_old_version_phrasing_ranks_the_repealed_version_first
+    assert results[0] == "KB-911", "%s -> %s" % (query, results)
+E   AssertionError: 退款政策第一版怎么规定 -> ['KB-920', 'KB-912', 'KB-921']
+E   assert 'KB-920' == 'KB-911'
+E     
+E     - KB-911
+E     + KB-920
+_ test_old_version_phrasing_ranks_the_repealed_version_first[\u9000\u6b3e\u653f\u7b56\u7b2c1\u7248\u662f\u600e\u4e48\u5199\u7684] _
+tests\test_round2_old_version_phrasing.py:90: in test_old_version_phrasing_ranks_the_repealed_version_first
+    assert results[0] == "KB-911", "%s -> %s" % (query, results)
+E   AssertionError: 退款政策第1版是怎么写的 -> ['KB-912', 'KB-920', 'KB-921']
+E   assert 'KB-912' == 'KB-911'
+E     
+E     - KB-911
+E     ?      ^
+E     + KB-912
+E     ?      ^
+_ test_old_version_phrasing_ranks_the_repealed_version_first[\u9000\u6b3e\u653f\u7b56\u521d\u7248] _
+tests\test_round2_old_version_phrasing.py:90: in test_old_version_phrasing_ranks_the_repealed_version_first
+    assert results[0] == "KB-911", "%s -> %s" % (query, results)
+E   AssertionError: 退款政策初版 -> ['KB-912', 'KB-920', 'KB-921']
+E   assert 'KB-912' == 'KB-911'
+E     
+E     - KB-911
+E     ?      ^
+E     + KB-912
+E     ?      ^
+_ test_old_version_phrasing_ranks_the_repealed_version_first[\u9000\u6b3e\u653f\u7b56\u9996\u7248] _
+tests\test_round2_old_version_phrasing.py:90: in test_old_version_phrasing_ranks_the_repealed_version_first
+    assert results[0] == "KB-911", "%s -> %s" % (query, results)
+E   AssertionError: 退款政策首版 -> ['KB-912', 'KB-920', 'KB-921']
+E   assert 'KB-912' == 'KB-911'
+E     
+E     - KB-911
+E     ?      ^
+E     + KB-912
+E     ?      ^
+_ test_old_version_phrasing_ranks_the_repealed_version_first[\u9000\u6b3e\u653f\u7b56 v1] _
+tests\test_round2_old_version_phrasing.py:90: in test_old_version_phrasing_ranks_the_repealed_version_first
+    assert results[0] == "KB-911", "%s -> %s" % (query, results)
+E   AssertionError: 退款政策 v1 -> ['KB-912', 'KB-920', 'KB-921']
+E   assert 'KB-912' == 'KB-911'
+E     
+E     - KB-911
+E     ?      ^
+E     + KB-912
+E     ?      ^
+____________________ test_v1_needs_a_document_kind_context ____________________
+tests\test_round2_old_version_phrasing.py:102: in test_v1_needs_a_document_kind_context
+    assert wants_historical("退款政策 v1") is True
+E   AssertionError: assert False is True
+E    +  where False = wants_historical('退款政策 v1')
+============================== warnings summary ===============================
+tests/test_round2_old_version_phrasing.py::test_old_version_phrasing_ranks_the_repealed_version_first[\u9000\u6b3e\u653f\u7b56\u7b2c\u4e00\u7248\u600e\u4e48\u89c4\u5b9a]
+  F:\作业包\moneki-intern-takehome\starter\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_round2_old_version_phrasing.py::test_old_version_phrasing_ranks_the_repealed_version_first[\u9000\u6b3e\u653f\u7b56\u7b2c\u4e00\u7248\u600e\u4e48\u89c4\u5b9a]
+FAILED tests/test_round2_old_version_phrasing.py::test_old_version_phrasing_ranks_the_repealed_version_first[\u9000\u6b3e\u653f\u7b56\u7b2c1\u7248\u662f\u600e\u4e48\u5199\u7684]
+FAILED tests/test_round2_old_version_phrasing.py::test_old_version_phrasing_ranks_the_repealed_version_first[\u9000\u6b3e\u653f\u7b56\u521d\u7248]
+FAILED tests/test_round2_old_version_phrasing.py::test_old_version_phrasing_ranks_the_repealed_version_first[\u9000\u6b3e\u653f\u7b56\u9996\u7248]
+FAILED tests/test_round2_old_version_phrasing.py::test_old_version_phrasing_ranks_the_repealed_version_first[\u9000\u6b3e\u653f\u7b56 v1]
+FAILED tests/test_round2_old_version_phrasing.py::test_v1_needs_a_document_kind_context
+6 failed, 3 passed, 1 warning in 3.18s

@@ -1,0 +1,40 @@
+FFF..F                                                                   [100%]
+================================== FAILURES ===================================
+______________ test_doc_id_comes_from_filename_not_front_matter _______________
+tests\test_round2_doc_id.py:56: in test_doc_id_comes_from_filename_not_front_matter
+    assert doc_ids == {"KB-901", "KB-902"}
+E   AssertionError: assert {'KB-901'} == {'KB-901', 'KB-902'}
+E     
+E     Extra items in the right set:
+E     'KB-902'
+E     Use -v to get more diff
+__________________ test_mismatched_front_matter_is_reported ___________________
+tests\test_round2_doc_id.py:63: in test_mismatched_front_matter_is_reported
+    assert "KB-901" in joined and "KB-902" in joined and "文件名" in joined
+E   AssertionError: assert ('KB-901' in 'doc_id 重复：KB-901 同时出现在 KB-902_外卖退款临时通知.md 与 KB-901_退款政策_v2.md 跳过没有 KB 编号的文件：README.md' and 'KB-902' in 'doc_id 重复：KB-901 同时出现在 KB-902_外卖退款临时通知.md 与 KB-901_退款政策_v2.md 跳过没有 KB 编号的文件：README.md' and '文件名' in 'doc_id 重复：KB-901 同时出现在 KB-902_外卖退款临时通知.md 与 KB-901_退款政策_v2.md 跳过没有 KB 编号的文件：README.md')
+__________________ test_index_keys_documents_by_filename_id ___________________
+tests\test_round2_doc_id.py:70: in test_index_keys_documents_by_filename_id
+    assert set(index.docs_meta) == {"KB-901", "KB-902"}
+E   AssertionError: assert {'KB-901'} == {'KB-901', 'KB-902'}
+E     
+E     Extra items in the right set:
+E     'KB-902'
+E     Use -v to get more diff
+__________ test_miswritten_front_matter_keeps_version_chain_working ___________
+tests\test_round2_doc_id.py:116: in test_miswritten_front_matter_keeps_version_chain_working
+    assert set(index.docs_meta) == {"KB-902", "KB-903"}
+E   AssertionError: assert {'KB-901', 'KB-904'} == {'KB-902', 'KB-903'}
+E     
+E     Extra items in the left set:
+E     'KB-901'
+E     'KB-904'
+E     Extra items in the right set:
+E     'KB-903'
+E     'KB-902'
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED tests/test_round2_doc_id.py::test_doc_id_comes_from_filename_not_front_matter
+FAILED tests/test_round2_doc_id.py::test_mismatched_front_matter_is_reported
+FAILED tests/test_round2_doc_id.py::test_index_keys_documents_by_filename_id
+FAILED tests/test_round2_doc_id.py::test_miswritten_front_matter_keeps_version_chain_working
+4 failed, 2 passed in 0.82s

@@ -1,0 +1,25 @@
+FF...                                                                    [100%]
+================================== FAILURES ===================================
+____________ test_dated_question_returns_the_version_in_force_then ____________
+tests\test_round2_as_of_endpoint.py:65: in test_dated_question_returns_the_version_in_force_then
+    assert results[0] == "KB-911"
+E   AssertionError: assert 'KB-912' == 'KB-911'
+E     
+E     - KB-911
+E     ?      ^
+E     + KB-912
+E     ?      ^
+____________ test_dated_range_question_also_picks_the_old_version _____________
+tests\test_round2_as_of_endpoint.py:73: in test_dated_range_question_also_picks_the_old_version
+    assert "KB-911" in results
+E   AssertionError: assert 'KB-911' in ['KB-912', 'KB-925', 'KB-921', 'KB-922', 'KB-923']
+============================== warnings summary ===============================
+tests/test_round2_as_of_endpoint.py::test_dated_question_returns_the_version_in_force_then
+  F:\作业包\moneki-intern-takehome\starter\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_round2_as_of_endpoint.py::test_dated_question_returns_the_version_in_force_then
+FAILED tests/test_round2_as_of_endpoint.py::test_dated_range_question_also_picks_the_old_version
+2 failed, 3 passed, 1 warning in 2.87s
