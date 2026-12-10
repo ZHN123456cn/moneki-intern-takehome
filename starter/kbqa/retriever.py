@@ -144,8 +144,18 @@ class Retriever:
             factor *= FUTURE_PENALTY
         if store_id and store_id in (meta.get("stores") or []):
             factor *= STORE_HINT_BOOST
-        if window and starts and window[0] <= starts <= window[1]:
-            factor *= WINDOW_BOOST
+        if window and starts:
+            # 「当时有效」不等于「当时才发布」。问 2026 年 6 月的储值政策时，
+            # 5 月前就生效、6 月仍在用的那一版才是答案，可它的生效日不在 6 月里；
+            # 只按生效日落窗加权的话，它反而被 6 月里发的周报压下去。
+            # 所以版本链上「生效区间覆盖这段时间」的也加权：
+            # 起点不晚于窗口末尾，且没有结束日或不早于窗口起点（KB README §2.4）。
+            ends = self._effective_to.get(doc_id)
+            in_effect_then = doc_id in self._in_chain and starts <= window[1] and (
+                not ends or ends > window[0]
+            )
+            if window[0] <= starts <= window[1] or in_effect_then:
+                factor *= WINDOW_BOOST
         if doc_id == self.index.aliases.source_doc:
             factor *= ALIAS_DOC_PENALTY
         if numeric and meta.get("estimates_only"):
@@ -349,7 +359,8 @@ def search_scope(query: str, today: date) -> dict:
     - `as_of`：问的是过去某段时间，就用那段时间的截止日判"当时有效"；否则用今天。
     - `year`：只有问句明确带了时间才给年份。带年份查询时标题年份不符的文档
       分数只剩 `YEAR_PENALTY`（0.25），不带时间的问句跟着传年份会把它压低。
-    - `window`：只有问过去某段时间才给，用来给"正好在那段时间生效"的文档加权。
+    - `window`：只有问过去某段时间才给，用来给"那段时间里有效"的文档加权——
+      生效日落在窗口内，或者版本链上生效区间覆盖窗口。
     - `historical`：问"旧版、以前"且没有给具体日期。给了日期就按当时有效判，
       两者同时生效会把已废止的文档全都放回来。
 

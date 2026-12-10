@@ -1,0 +1,10 @@
+F..                                                                      [100%]
+================================== FAILURES ===================================
+_________________ test_version_in_effect_then_gets_the_boost __________________
+tests\test_round2_window_boost.py:76: in test_version_in_effect_then_gets_the_boost
+    assert timed > plain, "问 6 月时这一版应该比不问时间时更靠前"
+E   AssertionError: 问 6 月时这一版应该比不问时间时更靠前
+E   assert 2.329553959292201 > 2.329553959292201
+=========================== short test summary info ===========================
+FAILED tests/test_round2_window_boost.py::test_version_in_effect_then_gets_the_boost
+1 failed, 2 passed in 1.50s
