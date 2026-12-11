@@ -30,6 +30,7 @@ cd starter
 | 二、文件头 `doc_id` 写错 | 检索首条 `KB-074`；`kb_warnings` 点名不一致 | `check_swap.txt` 第二节 |
 | 三、问过去某个时间 | 5 月→`KB-012`、7 月→`KB-013`（已废止后仍第一）、现在→`KB-076` | `check_swap.txt` 第三节 |
 | 受保护目录 | 全历史无改动（只有初始提交 `3af4d5c` 带这些路径） | `git log --name-only -- eval data knowledge_base docs` |
+| 全新 clone | `67 passed`、`22.00 / 22.00`、rebuild 台账与主仓库一致 | `../clone_check_1211/report.md` |
 
 ## 自检发现并补修的两处
 
