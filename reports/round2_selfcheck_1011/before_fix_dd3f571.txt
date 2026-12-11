@@ -1,0 +1,76 @@
+...................................................FF....F.....          [100%]
+=================================== ERRORS ====================================
+_____________ ERROR collecting tests/test_round2_refund_intent.py _____________
+ImportError while importing test module 'F:\作业包\moneki_before_1211\starter\tests\test_round2_refund_intent.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+D:\anaconda3\Lib\importlib\__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\test_round2_refund_intent.py:13: in <module>
+    from kbqa.entities import expand_query
+E   ImportError: cannot import name 'expand_query' from 'kbqa.entities' (F:\作业包\moneki_before_1211\starter\kbqa\entities.py)
+================================== FAILURES ===================================
+_ test_old_version_phrasing_ranks_the_repealed_version_first[\u4e4b\u524d\u7684\u9000\u6b3e\u653f\u7b56\u600e\u4e48\u89c4\u5b9a] _
+
+query = '之前的退款政策怎么规定'
+tmp_path = WindowsPath('C:/Users/Administrator/AppData/Local/Temp/pytest-of-Administrator/pytest-528/test_old_version_phrasing_rank5')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001532C022480>
+
+    @pytest.mark.parametrize("query", OLD_VERSION_PHRASINGS)
+    def test_old_version_phrasing_ranks_the_repealed_version_first(query, tmp_path, monkeypatch):
+        _, client = _client(tmp_path, monkeypatch)
+        results = _retrieve(client, query)
+>       assert results[0] == "KB-911", "%s -> %s" % (query, results)
+E       AssertionError: 之前的退款政策怎么规定 -> ['KB-912', 'KB-920', 'KB-921']
+E       assert 'KB-912' == 'KB-911'
+E         
+E         - KB-911
+E         ?      ^
+E         + KB-912
+E         ?      ^
+
+tests\test_round2_old_version_phrasing.py:99: AssertionError
+_ test_old_version_phrasing_ranks_the_repealed_version_first[\u539f\u5148\u7684\u9000\u6b3e\u653f\u7b56\u662f\u4ec0\u4e48] _
+
+query = '原先的退款政策是什么'
+tmp_path = WindowsPath('C:/Users/Administrator/AppData/Local/Temp/pytest-of-Administrator/pytest-528/test_old_version_phrasing_rank6')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001532C020650>
+
+    @pytest.mark.parametrize("query", OLD_VERSION_PHRASINGS)
+    def test_old_version_phrasing_ranks_the_repealed_version_first(query, tmp_path, monkeypatch):
+        _, client = _client(tmp_path, monkeypatch)
+        results = _retrieve(client, query)
+>       assert results[0] == "KB-911", "%s -> %s" % (query, results)
+E       AssertionError: 原先的退款政策是什么 -> ['KB-912', 'KB-920', 'KB-921']
+E       assert 'KB-912' == 'KB-911'
+E         
+E         - KB-911
+E         ?      ^
+E         + KB-912
+E         ?      ^
+
+tests\test_round2_old_version_phrasing.py:99: AssertionError
+__________ test_previous_before_a_policy_noun_means_the_old_version ___________
+
+    def test_previous_before_a_policy_noun_means_the_old_version():
+        """“之前的退款政策”是问旧版；“8 月 1 日之前的订单”只是划时间边界。"""
+        for query in ("之前的退款政策", "原先的退款政策", "之前的外卖退款政策"):
+>           assert wants_historical(query) is True, query
+E           AssertionError: 之前的退款政策
+E           assert False is True
+E            +  where False = wants_historical('之前的退款政策')
+
+tests\test_round2_old_version_phrasing.py:130: AssertionError
+============================== warnings summary ===============================
+tests/test_api.py::test_health_ok
+  F:\作业包\moneki-intern-takehome\starter\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_round2_old_version_phrasing.py::test_old_version_phrasing_ranks_the_repealed_version_first[\u4e4b\u524d\u7684\u9000\u6b3e\u653f\u7b56\u600e\u4e48\u89c4\u5b9a]
+FAILED tests/test_round2_old_version_phrasing.py::test_old_version_phrasing_ranks_the_repealed_version_first[\u539f\u5148\u7684\u9000\u6b3e\u653f\u7b56\u662f\u4ec0\u4e48]
+FAILED tests/test_round2_old_version_phrasing.py::test_previous_before_a_policy_noun_means_the_old_version
+ERROR tests/test_round2_refund_intent.py
+3 failed, 60 passed, 1 warning, 1 error in 8.61s

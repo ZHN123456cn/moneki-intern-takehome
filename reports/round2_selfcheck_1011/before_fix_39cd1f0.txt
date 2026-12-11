@@ -1,0 +1,200 @@
+............................FFFFFFF..FF....                              [100%]
+=================================== ERRORS ====================================
+____________ ERROR collecting tests/test_round2_as_of_endpoint.py _____________
+ImportError while importing test module 'F:\作业包\moneki_before_1211\starter\tests\test_round2_as_of_endpoint.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+D:\anaconda3\Lib\importlib\__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\test_round2_as_of_endpoint.py:18: in <module>
+    from kbqa.retriever import search_scope
+E   ImportError: cannot import name 'search_scope' from 'kbqa.retriever' (F:\作业包\moneki_before_1211\starter\kbqa\retriever.py)
+_________ ERROR collecting tests/test_round2_old_version_phrasing.py __________
+ImportError while importing test module 'F:\作业包\moneki_before_1211\starter\tests\test_round2_old_version_phrasing.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+D:\anaconda3\Lib\importlib\__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\test_round2_old_version_phrasing.py:19: in <module>
+    from kbqa.retriever import search_scope
+E   ImportError: cannot import name 'search_scope' from 'kbqa.retriever' (F:\作业包\moneki_before_1211\starter\kbqa\retriever.py)
+_____________ ERROR collecting tests/test_round2_refund_intent.py _____________
+ImportError while importing test module 'F:\作业包\moneki_before_1211\starter\tests\test_round2_refund_intent.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+D:\anaconda3\Lib\importlib\__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\test_round2_refund_intent.py:13: in <module>
+    from kbqa.entities import expand_query
+E   ImportError: cannot import name 'expand_query' from 'kbqa.entities' (F:\作业包\moneki_before_1211\starter\kbqa\entities.py)
+================================== FAILURES ===================================
+________________ test_zero_amount_rows_are_dropped_at_cleaning ________________
+
+tmp_path = WindowsPath('C:/Users/Administrator/AppData/Local/Temp/pytest-of-Administrator/pytest-530/test_zero_amount_rows_are_drop0')
+
+    def test_zero_amount_rows_are_dropped_at_cleaning(tmp_path):
+        tools, report = _tools(tmp_path)
+        # 5 行原始明细：1 条正常销售 + 1 条退款留下，3 条 0 元剔除。
+>       assert report.kept_rows == 2
+E       AssertionError: assert 5 == 2
+E        +  where 5 = CleaningReport(raw_rows=5, kept_rows=5, kept_sales_rows=4, kept_refund_rows=1, removed={'1_unparseable_date': 0, '2_em...zero': 0, '4_store_not_in_stores': 0, '5_product_not_in_products': 0, '6_duplicate_row': 0}, note_unparseable_amount=0).kept_rows
+
+tests\test_round2_amount_zero.py:35: AssertionError
+_______________ test_zero_amount_rows_do_not_add_orders_or_qty ________________
+
+tmp_path = WindowsPath('C:/Users/Administrator/AppData/Local/Temp/pytest-of-Administrator/pytest-530/test_zero_amount_rows_do_not_a0')
+
+    def test_zero_amount_rows_do_not_add_orders_or_qty(tmp_path):
+        tools, _ = _tools(tmp_path)
+        result = tools.query_metrics("2026-06-01", "2026-06-30")
+        assert result["net_revenue"] == 28.00      # 38 - 10
+        assert result["refund_amount"] == 10.00
+>       assert result["orders"] == 1               # O2/O3/O4 的订单号不算
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       assert 4 == 1
+
+tests\test_round2_amount_zero.py:47: AssertionError
+______________ test_day_with_only_zero_amount_rows_has_no_orders ______________
+
+tmp_path = WindowsPath('C:/Users/Administrator/AppData/Local/Temp/pytest-of-Administrator/pytest-530/test_day_with_only_zero_amount0')
+
+    def test_day_with_only_zero_amount_rows_has_no_orders(tmp_path):
+        tools, _ = _tools(tmp_path)
+        days = tools.daily_metrics("2026-06-01", "2026-06-03")["days"]
+>       assert days[0] == {"date": "2026-06-01", "net_revenue": 38.00, "orders": 1, "aov": 38.00}
+E       AssertionError: assert {'date': '202..., 'aov': 19.0} == {'date': '202..., 'aov': 38.0}
+E         
+E         Omitting 2 identical items, use -vv to show
+E         Differing items:
+E         {'aov': 19.0} != {'aov': 38.0}
+E         {'orders': 2} != {'orders': 1}
+E         Use -v to get more diff
+
+tests\test_round2_amount_zero.py:55: AssertionError
+__________ test_zero_amount_with_non_positive_qty_counts_as_qty_rule __________
+
+tmp_path = WindowsPath('C:/Users/Administrator/AppData/Local/Temp/pytest-of-Administrator/pytest-530/test_zero_amount_with_non_posi0')
+
+    def test_zero_amount_with_non_positive_qty_counts_as_qty_rule(tmp_path):
+        """剔除顺序不变：数量先判；金额为 0 只说明它不是销售行，不改变数量违规的归类。"""
+        _, report = _tools(tmp_path, ROWS + [("O6", "2026-06-04", "S01", "P01", "0", "0.00", "现金")])
+        assert report.removed["3_qty_le_zero"] == 1
+>       assert report.removed["7_zero_amount"] == 3
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: '7_zero_amount'
+
+tests\test_round2_amount_zero.py:65: KeyError
+______________ test_doc_id_comes_from_filename_not_front_matter _______________
+
+tmp_path = WindowsPath('C:/Users/Administrator/AppData/Local/Temp/pytest-of-Administrator/pytest-530/test_doc_id_comes_from_filenam0')
+
+    def test_doc_id_comes_from_filename_not_front_matter(tmp_path):
+        documents, _ = load_knowledge_base(_kb(tmp_path))
+        doc_ids = {document.doc_id for document in documents}
+>       assert doc_ids == {"KB-901", "KB-902"}
+E       AssertionError: assert {'KB-901'} == {'KB-901', 'KB-902'}
+E         
+E         Extra items in the right set:
+E         'KB-902'
+E         Use -v to get more diff
+
+tests\test_round2_doc_id.py:56: AssertionError
+__________________ test_mismatched_front_matter_is_reported ___________________
+
+tmp_path = WindowsPath('C:/Users/Administrator/AppData/Local/Temp/pytest-of-Administrator/pytest-530/test_mismatched_front_matter_i0')
+
+    def test_mismatched_front_matter_is_reported(tmp_path):
+        _, warnings = load_knowledge_base(_kb(tmp_path))
+        joined = " ".join(warnings)
+        # 三件事都要说清楚：写错的是哪个编号、以哪个为准、依据是文件名。
+>       assert "KB-901" in joined and "KB-902" in joined and "文件名" in joined
+E       AssertionError: assert ('KB-901' in 'doc_id 重复：KB-901 同时出现在 KB-902_外卖退款临时通知.md 与 KB-901_退款政策_v2.md 跳过没有 KB 编号的文件：README.md' and 'KB-902' in 'doc_id 重复：KB-901 同时出现在 KB-902_外卖退款临时通知.md 与 KB-901_退款政策_v2.md 跳过没有 KB 编号的文件：README.md' and '文件名' in 'doc_id 重复：KB-901 同时出现在 KB-902_外卖退款临时通知.md 与 KB-901_退款政策_v2.md 跳过没有 KB 编号的文件：README.md')
+
+tests\test_round2_doc_id.py:63: AssertionError
+__________________ test_index_keys_documents_by_filename_id ___________________
+
+tmp_path = WindowsPath('C:/Users/Administrator/AppData/Local/Temp/pytest-of-Administrator/pytest-530/test_index_keys_documents_by_f0')
+
+    def test_index_keys_documents_by_filename_id(tmp_path):
+        index = build_index(_kb(tmp_path))
+>       assert set(index.docs_meta) == {"KB-901", "KB-902"}
+E       AssertionError: assert {'KB-901'} == {'KB-901', 'KB-902'}
+E         
+E         Extra items in the right set:
+E         'KB-902'
+E         Use -v to get more diff
+
+tests\test_round2_doc_id.py:70: AssertionError
+__________ test_miswritten_front_matter_keeps_version_chain_working ___________
+
+tmp_path = WindowsPath('C:/Users/Administrator/AppData/Local/Temp/pytest-of-Administrator/pytest-530/test_miswritten_front_matter_k0')
+
+    def test_miswritten_front_matter_keeps_version_chain_working(tmp_path):
+        """两版的文件头都写错编号；按文件名取之后，版本链要能接上。"""
+        kb = write_kb(
+            tmp_path / "kb",
+            {
+                "policies/KB-902_退款政策_v1.md": (
+                    "---\ndoc_id: KB-901\ntitle: 退款政策 v1\ntype: 政策\nstatus: 已废止\n"
+                    "effective_from: 2025-10-01\nsuperseded_by: KB-903\n---\n\n"
+                    "顾客在购买后 7 天内凭小票可以申请退款，外卖订单同样适用。\n"
+                ),
+                "policies/KB-903_退款政策_v2.md": (
+                    "---\ndoc_id: KB-904\ntitle: 退款政策 v2\ntype: 政策\nstatus: 现行\n"
+                    "effective_from: 2026-06-15\n---\n\n"
+                    "外卖订单在送达后 24 小时内提出退款申请，超过 24 小时不再受理。\n"
+                ),
+            },
+        )
+        index = build_index(kb)
+>       assert set(index.docs_meta) == {"KB-902", "KB-903"}
+E       AssertionError: assert {'KB-901', 'KB-904'} == {'KB-902', 'KB-903'}
+E         
+E         Extra items in the left set:
+E         'KB-904'
+E         'KB-901'
+E         Extra items in the right set:
+E         'KB-902'
+E         'KB-903'
+E         Use -v to get more diff
+
+tests\test_round2_doc_id.py:116: AssertionError
+_________________ test_version_in_effect_then_gets_the_boost __________________
+
+tmp_path = WindowsPath('C:/Users/Administrator/AppData/Local/Temp/pytest-of-Administrator/pytest-530/test_version_in_effect_then_ge0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000021B840B7A40>
+
+    def test_version_in_effect_then_gets_the_boost(tmp_path, monkeypatch):
+        """1 月生效、7 月被取代的那一版，问 6 月时必须拿到 WINDOW_BOOST。"""
+        retriever = _retriever(tmp_path, monkeypatch)
+        query = "储值政策 充 500 送多少"
+        plain = _score(retriever, query, "KB-930", as_of=date(2026, 6, 30))
+        timed = _score(retriever, query, "KB-930", as_of=date(2026, 6, 30), window=JUNE)
+>       assert timed > plain, "问 6 月时这一版应该比不问时间时更靠前"
+E       AssertionError: 问 6 月时这一版应该比不问时间时更靠前
+E       assert 2.329553959292201 > 2.329553959292201
+
+tests\test_round2_window_boost.py:76: AssertionError
+============================== warnings summary ===============================
+tests/test_api.py::test_health_ok
+  F:\作业包\moneki-intern-takehome\starter\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_round2_amount_zero.py::test_zero_amount_rows_are_dropped_at_cleaning
+FAILED tests/test_round2_amount_zero.py::test_zero_amount_rows_do_not_add_orders_or_qty
+FAILED tests/test_round2_amount_zero.py::test_day_with_only_zero_amount_rows_has_no_orders
+FAILED tests/test_round2_amount_zero.py::test_zero_amount_with_non_positive_qty_counts_as_qty_rule
+FAILED tests/test_round2_doc_id.py::test_doc_id_comes_from_filename_not_front_matter
+FAILED tests/test_round2_doc_id.py::test_mismatched_front_matter_is_reported
+FAILED tests/test_round2_doc_id.py::test_index_keys_documents_by_filename_id
+FAILED tests/test_round2_doc_id.py::test_miswritten_front_matter_keeps_version_chain_working
+FAILED tests/test_round2_window_boost.py::test_version_in_effect_then_gets_the_boost
+ERROR tests/test_round2_as_of_endpoint.py
+ERROR tests/test_round2_old_version_phrasing.py
+ERROR tests/test_round2_refund_intent.py
+9 failed, 34 passed, 1 warning, 3 errors in 5.16s
