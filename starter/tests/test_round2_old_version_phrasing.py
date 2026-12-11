@@ -58,6 +58,8 @@ OLD_VERSION_PHRASINGS = (
     "退款政策初版",
     "退款政策首版",
     "退款政策 v1",
+    "之前的退款政策怎么规定",
+    "原先的退款政策是什么",
 )
 
 #: 三种带"版"字但并不问旧版的问句，结果不能变。
@@ -65,6 +67,12 @@ NOT_HISTORICAL = (
     "第一版菜单有哪些菜",
     "v1 版本的门店列表",
     "S01 初版培训资料",
+)
+
+#: “之前”不带制度类名词时是在划时间边界，不是问旧版。
+NOT_HISTORICAL_PREVIOUS = (
+    "8月1日之前的订单能退吗",
+    "上个月之前的营业额是多少",
 )
 
 
@@ -114,3 +122,11 @@ def test_v1_needs_a_document_kind_context():
     assert wants_historical("退款政策 v1") is True
     # 只说 v1 版本的门店列表，不是在问旧版。
     assert wants_historical("v1 版本的门店列表") is False
+
+
+def test_previous_before_a_policy_noun_means_the_old_version():
+    """“之前的退款政策”是问旧版；“8 月 1 日之前的订单”只是划时间边界。"""
+    for query in ("之前的退款政策", "原先的退款政策", "之前的外卖退款政策"):
+        assert wants_historical(query) is True, query
+    for query in NOT_HISTORICAL_PREVIOUS:
+        assert wants_historical(query) is False, query

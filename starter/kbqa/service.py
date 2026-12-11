@@ -11,7 +11,7 @@ from .schemas import Answer
 from .cleaning import build_clean_db
 from .docfacts import DocFacts
 from .config import Settings, load_settings
-from .entities import Catalog
+from .entities import Catalog, expand_query
 from .index import load_index
 from .live import LiveEngine
 from .llm import LLMClient, LLMError
@@ -92,10 +92,13 @@ class Service:
         问句里的时间要传下去：问"2026 年 5 月的退款政策"就得取当时有效的那一版，
         不然已废止的旧版永远被按今天判生效、整体过滤掉。问答链路早就这么做了，
         漏的只有这一条接口。
+
+        送进检索的查询串另补概念词：问"还能退吗"但句子里没有"政策"二字时，
+        `expand_query` 会补上退款/退货的说法。时间解析仍按原句算。
         """
         wanted = max(1, min(int(top_k or 5), len(self.index.chunks) or 1))
         scope = search_scope(query or "", self.settings.today)
-        result = self.retriever.search(query or "", top_k=wanted, **scope)
+        result = self.retriever.search(expand_query(query or ""), top_k=wanted, **scope)
         return {"results": [hit.as_result() for hit in result.hits]}
 
     # -- 工具执行（live 模式下由模型驱动） ---------------------------------------

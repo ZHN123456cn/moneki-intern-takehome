@@ -86,10 +86,14 @@ def test_current_question_returns_the_current_version(tmp_path, monkeypatch):
 
 
 def test_question_with_past_date_but_asking_now_uses_today(tmp_path, monkeypatch):
-    """"8 月 1 日下的订单现在还能退吗"——提到过去的日期，问的却是现行规定。"""
+    """"8 月 1 日下的订单现在还能退吗"——提到过去的日期，问的却是现行规定。
+
+    不只要"在结果里"，还要排第一：真实知识库里这句话原本命中不到《退款政策 v2》，
+    排到第 7 位。小库没有干扰文档时不排名次，就测不出这个问题。
+    """
     _, client = _client(tmp_path, monkeypatch)
     results = _retrieve(client, "8月1日下的订单现在还能退吗")
-    assert "KB-912" in results
+    assert results[0] == "KB-912"
     assert "KB-911" not in results
 
 

@@ -77,6 +77,14 @@ _FIRST_VERSION_CN = re.compile(r"第\s*(?:\d+|[一二三四五六七八九十]+)
 #: 放宽了会把已废止的文档顶到前三位。
 _FIRST_VERSION_EN = re.compile(r"(?<![a-z])v\s*1(?:\.0)?(?![0-9])")
 _VERSION_CONTEXT = ("政策", "制度", "规定", "口径", "方案", "流程", "标准", "手册")
+#: “之前的/原先的 + 制度类名词”也是在问旧版。不能只认“之前的规定”这一种写法：
+#: 词表里是“之前的规定、之前怎么”，而实际问法多是“之前的退款政策”。
+#: 裸着匹配“之前”不行——“8 月 1 日之前的订单能退吗”里的“之前”在划时间边界。
+_PREVIOUS_DOC = re.compile(
+    r"(?:之前|以前|原先|原本|从前|早先|原来)的"
+    r"[^，。！？；,.!?;]{0,6}"
+    r"(?:政策|制度|规定|口径|方案|流程|标准|手册|版本)"
+)
 
 #: 期望的答案类型，用来在一篇文档里挑对句子（跨语言时几乎是唯一可用的线索）。
 MONEY_QUESTION = ("多少钱", "金额", "赔", "赔付", "费用", "价格", "多少元", "花了多少", "收多少", "活动价", "售价")
@@ -288,12 +296,41 @@ def wants_historical(text: str) -> bool:
     lowered = normalise(text)
     if _FIRST_VERSION_CN.search(lowered):
         return True
+    if _PREVIOUS_DOC.search(lowered):
+        return True
     return bool(_FIRST_VERSION_EN.search(lowered)) and any(word in lowered for word in _VERSION_CONTEXT)
 
 
 def is_abnormal(text: str) -> bool:
     """不带“为什么”，但确实在问“这怎么回事”。"""
     return has_any(text, ABNORMAL_WORDS)
+
+
+#: 问“能不能退”的句子常常不出现“政策”二字：“8 月 1 日下的订单现在还能退吗”
+#: 词面只命中“能退”“退吗”，匹配不到《退款政策 v2》的标题，答案排到第 7 位。
+REFUND_INTENT = ("能退", "可以退", "退得了", "想退", "要退", "退货", "退款", "退钱", "退单")
+#: 已经点明是哪一类条款时不再补词——专指的问句不需要概念兜底。
+_NAMED_KIND = ("政策", "制度", "规定", "流程", "标准", "期限", "规则", "条款", "手册", "方案")
+#: 问的是数据口径（退款算不算进营业额、退款金额怎么算）时也不补：
+#: 这类问题的答案是口径手册，补上“退款政策”会把政策文档顶上来。
+#: 反例来自公开题 R06（“净营业额怎么算，退款算不算进去”，答案 KB-001）。
+_DATA_WORDS = (
+    "金额", "营业额", "净额", "销量", "客单价", "订单数", "订单量", "指标",
+    "怎么算", "如何算", "怎么统计", "口径", "占比", "汇总",
+)
+
+
+def expand_query(text: str) -> str:
+    """给“问意图、没点名词类”的问句补两个概念词。
+
+    只补退款一类，而且只在句子里既没有“政策/规定/期限”这类词、
+    也没有“金额/营业额/怎么算”这类数据口径词时补：前者已经能命中，
+    后者要的是口径手册，补词反而会带偏。改的只是送进检索的查询串，
+    不涉及时间解析——`as_of` 仍按原句算。
+    """
+    if has_any(text, REFUND_INTENT) and not has_any(text, _NAMED_KIND) and not has_any(text, _DATA_WORDS):
+        return text + " 退款政策 退货规则"
+    return text
 
 
 def asks_about_names(text: str) -> bool:
